@@ -1,4 +1,4 @@
-# uwu
+# texwork
 
 CLI for scaffolding and building LaTeX homework assignments.
 
@@ -12,20 +12,20 @@ uv tool install --editable .
 
 ```sh
 # copy the template into ./spce5085/a1/carrico_spce5085_a1.tex
-uwu new spce5085/a1
+texwork new spce5085/a1
 
 # override the generated filename
-uwu new spce5085/a1 -o my_writeup
+texwork new spce5085/a1 -o my_writeup
 
 # scaffold the problem skeletons at creation time too (quotes optional)
-uwu new spce5085/a1 4.1, 4.2, 4.4a, 4.8a-b, 4.11i
+texwork new spce5085/a1 4.1, 4.2, 4.4a, 4.8a-b, 4.11i
 
 # build the .tex file in the current directory via docker + pdflatex
-uwu build
+texwork build
 
 # build a specific assignment directory, with a custom output name
-uwu build spce5085/a1 -o final
+texwork build spce5085/a1 -o final
 
 # or insert them into an existing assignment later (quotes optional)
-uwu problems spce5085/a1 4.1, 4.2, 4.4a, 4.8a-b, 4.11i
+texwork problems spce5085/a1 4.1, 4.2, 4.4a, 4.8a-b, 4.11i
 ```

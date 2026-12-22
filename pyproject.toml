@@ -1,5 +1,5 @@
 [project]
-name = "uwu"
+name = "texwork"
 version = "0.2.0"
 description = "Scaffold and build LaTeX homework assignments"
 readme = "README.md"
@@ -7,14 +7,14 @@ requires-python = ">=3.14"
 dependencies = []
 
 [project.scripts]
-uwu = "uwu.cli:main"
+texwork = "texwork.cli:main"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/uwu"]
+packages = ["src/texwork"]
 
 [tool.hatch.build.targets.wheel.force-include]
-"src/uwu/data/template.tex" = "uwu/data/template.tex"
+"src/texwork/data/template.tex" = "texwork/data/template.tex"

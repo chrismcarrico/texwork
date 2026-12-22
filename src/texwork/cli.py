@@ -24,7 +24,7 @@ def cmd_new(args: argparse.Namespace) -> int:
         return 1
 
     dest_dir.mkdir(parents=True)
-    template = importlib.resources.files("uwu.data").joinpath("template.tex")
+    template = importlib.resources.files("texwork.data").joinpath("template.tex")
     tex_path = dest_dir / f"{base_name}.tex"
     tex_path.write_bytes(template.read_bytes())
 
@@ -152,7 +152,7 @@ def cmd_problems(args: argparse.Namespace) -> int:
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="uwu", description="Scaffold and build LaTeX homework assignments")
+    parser = argparse.ArgumentParser(prog="texwork", description="Scaffold and build LaTeX homework assignments")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     new_parser = subparsers.add_parser("new", help="copy the template into a new assignment directory")
