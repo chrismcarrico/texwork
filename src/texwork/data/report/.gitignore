@@ -1,0 +1,13 @@
+build/
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.toc
+*.synctex.gz
+
+# Keep report figures even if a parent .gitignore excludes images
+!figures/*.png

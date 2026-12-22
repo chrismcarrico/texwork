@@ -1,7 +1,7 @@
 [project]
 name = "texwork"
-version = "0.2.0"
-description = "Scaffold and build LaTeX homework assignments"
+version = "0.3.0"
+description = "Scaffold and build LaTeX homework assignments and reports"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = []

@@ -1,0 +1,86 @@
+\documentclass[12pt]{article}
+
+%%%% Packages %%%%
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{placeins}  % \FloatBarrier keeps floats inside their subsection
+% Let tall tables share a page with text instead of being pushed onto float-only pages
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+\usepackage{tikz}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\sisetup{per-mode = symbol}  % units as m/s, not m s^-1
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{setspace}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\hypersetup{colorlinks=true, linkcolor=blue!50!black, citecolor=blue!50!black, urlcolor=blue!50!black}
+\graphicspath{{figures/}}
+\setstretch{1.25}
+
+%%%% Report metadata -- edit these %%%%
+\newcommand{\reporttitle}{Report Title}
+\newcommand{\authorname}{Christian Carrico}
+\newcommand{\coursenumber}{SPCE XXXX}
+\newcommand{\course}{\coursenumber{} --- Course Name}
+\newcommand{\assignment}{Final Project}
+\newcommand{\term}{Term Year}
+\newcommand{\duedate}{MM/DD/YYYY}
+
+%%%% Draft notes %%%%
+% Change \showtodostrue to \showtodosfalse before submitting to hide every \TODO{} note.
+\newif\ifshowtodos
+\showtodostrue
+\ifshowtodos
+  \newcommand{\TODO}[1]{\par\noindent\colorbox{red!10}{\parbox{\dimexpr\linewidth-2\fboxsep}{\color{red!70!black}\small\textbf{TODO:} #1}}\par}
+\else
+  \newcommand{\TODO}[1]{}
+\fi
+
+%%%% Math helpers %%%%
+\newcommand{\dd}{\mathrm{d}}                         % upright differential d
+\newcommand{\Lap}[1]{\mathcal{L}\left\{#1\right\}}   % Laplace transform
+\newcommand{\iLap}[1]{\mathcal{L}^{-1}\left\{#1\right\}}
+
+% Include a figure if the file exists, otherwise draw a labelled placeholder box
+% so the document always compiles.  Usage: \figureorplaceholder{width}{file}
+\newcommand{\figureorplaceholder}[2]{%
+  \IfFileExists{figures/#2}{\includegraphics[width=#1]{#2}}{%
+    \fbox{\parbox[c][0.4\textwidth][c]{\dimexpr#1-2\fboxsep-2\fboxrule\relax}{\centering\color{gray}Figure placeholder:\\\texttt{figures/\detokenize{#2}}}}}}
+
+%%%% Page style %%%%
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{15pt}
+\renewcommand{\headrulewidth}{0pt}
+% One row, evenly spaced: name | assignment | due date | page
+\fancyhead[C]{\footnotesize\makebox[\headwidth]{%
+  \authorname\hfill \coursenumber{} \assignment\hfill \duedate\hfill \thepage}}
+
+\title{\reporttitle}
+\author{\authorname\\[0.25em]\normalsize \course\\\normalsize \term}
+\date{}
+
+\begin{document}
+\maketitle
+\thispagestyle{fancy}
+
+\input{sections/introduction}
+\input{sections/background}
+\input{sections/analysis}
+\input{sections/conclusion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

@@ -2,6 +2,7 @@ import argparse
 import importlib.resources
 import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -9,9 +10,19 @@ from pathlib import Path
 DEFAULT_LASTNAME = "carrico"
 DEFAULT_IMAGE = "texbuilder:0.1.0"
 CLEAN_PATTERNS = ("*.aux", "*.log", "*.out", "*.pdf")
+TEMPLATES = ("homework", "report")
+REPORT_BUILD_DIR = "build"
 
 EXAMPLE_BLOCK_RE = re.compile(r"\n?%%%% EXAMPLE %%%%.*?%%%% END EXAMPLE %%%%\n?", re.DOTALL)
+BIBLIOGRAPHY_RE = re.compile(r"^[^%\n]*\\bibliography\{", re.MULTILINE)
 PROBLEM_TOKEN_RE = re.compile(r"^(?P<num>\d+(?:\.\d+)*)(?:(?P<start>[a-zA-Z])(?:-(?P<end>[a-zA-Z]))?)?$")
+
+
+def _copy_report(dest_dir: Path, base_name: str) -> Path:
+    source = importlib.resources.files("texwork.data").joinpath("report")
+    with importlib.resources.as_file(source) as source_dir:
+        shutil.copytree(source_dir, dest_dir, dirs_exist_ok=True)
+    return (dest_dir / "report.tex").rename(dest_dir / f"{base_name}.tex")
 
 
 def cmd_new(args: argparse.Namespace) -> int:
@@ -19,11 +30,18 @@ def cmd_new(args: argparse.Namespace) -> int:
     dest_dir = Path(path_arg)
     base_name = args.output or f"{DEFAULT_LASTNAME}_{path_arg.replace('/', '_')}"
 
+    if args.template == "report" and args.problems:
+        print("error: the report template doesn't take a problem list", file=sys.stderr)
+        return 1
     if dest_dir.exists():
         print(f"error: {dest_dir} already exists", file=sys.stderr)
         return 1
 
     dest_dir.mkdir(parents=True)
+    if args.template == "report":
+        print(f"created {_copy_report(dest_dir, base_name)}")
+        return 0
+
     template = importlib.resources.files("texwork.data").joinpath("template.tex")
     tex_path = dest_dir / f"{base_name}.tex"
     tex_path.write_bytes(template.read_bytes())
@@ -54,6 +72,30 @@ def _find_tex_file(target: Path) -> Path:
     return tex_files[0]
 
 
+def _build_report(tex_file: Path, jobname: str, image: str) -> int:
+    """Build with latexmk, which runs bibtex and repeats passes until references settle."""
+    work_dir = tex_file.parent.resolve()
+    cmd = [
+        "docker", "run", "--rm",
+        "-u", f"{os.getuid()}:{os.getgid()}",
+        "-e", "HOME=/tmp",
+        "-v", f"{work_dir}:/project",
+        "-w", "/project",
+        image,
+        "latexmk", "-pdf", "-bibtex",
+        f"-auxdir={REPORT_BUILD_DIR}", f"-outdir={REPORT_BUILD_DIR}",
+        "-interaction=nonstopmode", "-halt-on-error",
+        f"-jobname={jobname}",
+        tex_file.name,
+    ]
+    result = subprocess.run(cmd, cwd=work_dir)
+    if result.returncode == 0:
+        pdf = work_dir / f"{jobname}.pdf"
+        shutil.copyfile(work_dir / REPORT_BUILD_DIR / pdf.name, pdf)
+        print(f"built {pdf}")
+    return result.returncode
+
+
 def cmd_build(args: argparse.Namespace) -> int:
     try:
         tex_file = _find_tex_file(Path(args.path))
@@ -63,6 +105,9 @@ def cmd_build(args: argparse.Namespace) -> int:
 
     work_dir = tex_file.parent.resolve()
     jobname = args.output or tex_file.stem
+
+    if BIBLIOGRAPHY_RE.search(tex_file.read_text()):
+        return _build_report(tex_file, jobname, args.image)
 
     for pattern in CLEAN_PATTERNS:
         for stale in work_dir.glob(pattern):
@@ -152,18 +197,21 @@ def cmd_problems(args: argparse.Namespace) -> int:
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="texwork", description="Scaffold and build LaTeX homework assignments")
+    parser = argparse.ArgumentParser(prog="texwork", description="Scaffold and build LaTeX homework assignments and reports")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     new_parser = subparsers.add_parser("new", help="copy the template into a new assignment directory")
     new_parser.add_argument("path", help="assignment path to create, e.g. spce5085/a1")
+    new_parser.add_argument(
+        "-t", "--template", choices=TEMPLATES, default="homework", help="template to use (default: homework)"
+    )
     new_parser.add_argument("-o", "--output", help="override the generated .tex base filename")
     new_parser.add_argument(
         "problems", nargs="*", help='optional problem list, e.g. 4.1, 4.2, 4.4a, 4.8a-b, 4.11i'
     )
     new_parser.set_defaults(func=cmd_new)
 
-    build_parser = subparsers.add_parser("build", help="build a homework .tex file with pdflatex via docker")
+    build_parser = subparsers.add_parser("build", help="build a homework or report .tex file via docker")
     build_parser.add_argument("path", nargs="?", default=".", help="assignment directory or .tex file (default: .)")
     build_parser.add_argument("-o", "--output", help="output PDF/job name (default: .tex filename)")
     build_parser.add_argument("--image", default=DEFAULT_IMAGE, help=f"docker image to build with (default: {DEFAULT_IMAGE})")
